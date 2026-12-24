@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">God Reminder</string>
+    <string name="channel_prayer_name">Prayer Notifications</string>
+    <string name="channel_prayer_description">Notifications for prayer reminders</string>
 </resources>
