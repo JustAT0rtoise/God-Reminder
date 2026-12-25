@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -38,44 +39,56 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        createNotificationChannel(this)
     }
 }
 
 fun createNotificationChannel(context: Context) {
+    // Create the NotificationChannel, but only on API 26+ because
+    // the NotificationChannel class is not in the Support Library.
     if(Build.VERSION.SDK_INT < Build.VERSION_CODES.O){
         println("Preventing creation of notification channel as the current Android vers is < API 26.")
         return
     }
 
-    // Create the NotificationChannel, but only on API 26+ because
-    // the NotificationChannel class is not in the Support Library.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        // TODO: Figure out why R.string.[whatever] is not showing up as valid
-        val name = context.getString(R.string.channel_prayer_name)
-        val descriptionText = context.getString(R.string.channel_prayer_description)
-        val importance = NotificationManager.IMPORTANCE_DEFAULT
-        val channel = NotificationChannel(CHANNEL_PRAYER_ID, name, importance).apply {
-            description = descriptionText
-        }
-        // Register the channel with the system.
-        val notificationManager: NotificationManager =
-            context.getSystemService(NotificationManager::class.java) as NotificationManager
-        notificationManager.createNotificationChannel(channel)
+    // TODO: Figure out why R.string.[whatever] is not showing up as valid
+    val name = context.getString(R.string.channel_prayer_name)
+    val descriptionText = context.getString(R.string.channel_prayer_description)
+    val importance = NotificationManager.IMPORTANCE_DEFAULT
+    val channel = NotificationChannel(CHANNEL_PRAYER_ID, name, importance).apply {
+        description = descriptionText
     }
+    // Register the channel with the system.
+    // NotificationManager::class.java is more modern than Context.NOTIFICATION_SERVICE, so keep using the latter.
+    val notificationManager: NotificationManager =
+        context.getSystemService(NotificationManager::class.java) as NotificationManager
+    notificationManager.createNotificationChannel(channel)
 }
 
 fun sendTestNotification(context: Context){
+    println("SENDING TEST NOTIF")
     var builder = NotificationCompat.Builder(context, CHANNEL_PRAYER_ID)
 }
 
 
 
+// Context is nullable so that GreetingPreview can compose
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun Greeting(name: String, modifier: Modifier = Modifier, context: Context? = null) {
+    Column(
+
+    ) {
+        Text(
+            text = "Hello $name!",
+            modifier = modifier
+        )
+        Button(
+            onClick = {
+                if(context != null)
+                sendTestNotification(context)
+            }
+        ) { }
+    }
 }
 
 @Preview(showBackground = true)
